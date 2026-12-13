@@ -330,8 +330,9 @@
 <script>
 const $=id=>document.getElementById(id);
 /* 버전은 여기 한 곳만 고침. 올릴 때마다 UPDATES 맨 위에 한 줄 추가 */
-const APP_VERSION='v1.0.3';
+const APP_VERSION='v1.0.4';
 const UPDATES=[ // 업데이트 기록
+  {v:'v1.0.4', d:'2026-12-14', t:'설교에 이상준 목사 2개 추가 (성경탐구 40일 · OBC 성경통독 구약) — 설교 모두 25개'},
   {v:'v1.0.3', d:'2026-12-14', t:'설교에 송태근 목사 강해 17개 추가 (창세기·출애굽기·레위기·사사기·전도서·아가서·요엘서·십계명·주기도문·마태·마가·로마서·고린도후서·갈라디아서·데살로니가·야고보서·하나님의 선물) — 설교 모두 23개'},
   {v:'v1.0.2', d:'2026-12-14', t:'첫 화면에 설교 탭 추가 (순위 / 내 순위 / 설교) · 설교 재생목록은 ⚙ 설정에서 넣고 뺄 수 있음 · 처음엔 송태근 목사 설교 6개(이렇게 기도하라·신명기·요한계시록·히브리서·교회론·빌립보서)'},
   {v:'v1.0.1', d:'2026-11-25', t:'버튼 누르는 범위를 크게 · 재생목록·채널을 뺄 때 한 번 물어봄 · 알림이 플레이어를 안 가림 · 막힌 곡에서 ⏭ 눌러도 한 곡만 넘어감 · 흐린 글씨 또렷하게 · 메뉴를 펼쳐도 화면이 안 밀림'},
@@ -490,6 +491,8 @@ const DEF_SERMON=[
   {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhSrI6oxuvg3lBSwXa8Q7Pyc'}, // 사사기 강해 (2025) / 송태근 목사
   {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhRO9tKwi6CW6KwkqC_pMiNH'}, // 레위기 강해 / 송태근 목사
   {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhTPlJ_du6Oqh6QZlXd9v8Eg'}, // 요엘서 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PLjmTcXgJLXBZGaxbeVrAKkM1XIK10LzIr'}, // 이상준 목사의 성경탐구 40일 (CGN)
+  {url:'https://www.youtube.com/playlist?list=PLdTr_GELHKwzjxauWDZlERv4ukdcYZ1Zw'}, // OBC 성경통독(구약) | 이상준 목사
 ];
 /* 탭별 재생목록: tab=탭 이름, key=폰에 저장하는 이름, name=화면에 보이는 이름 */
 const PL_GROUPS=[
@@ -572,15 +575,15 @@ const EDM_ADD_VER=2;
   }
   Store.set('edmAddVer',EDM_ADD_VER);
 })();
-/* v1.0.3에서 늘린 설교 17개도 이미 설교 목록을 저장해 둔 폰에 한 번만 덧붙임 (지운 건 처음 6개 말고는 다시 안 넣음) */
-const SERMON_ADD_VER=2;
+/* 새로 늘린 설교를 이미 설교 목록을 저장해 둔 폰에 한 번만 덧붙임 (v1.0.3: 17개, v1.0.4: 이상준 목사 2개) */
+const SERMON_ADD_VER=3;
 (function mergeNewSermon(){
   if(Store.get('sermonAddVer',1)>=SERMON_ADD_VER) return;
   let saved=Store.get('sermonPls',null);
   if(saved){
     saved=cleanPls(saved);
     const have=new Set(saved.map(p=>extractPlaylistId(p.url)));
-    DEF_SERMON.slice(6).forEach(p=>{ if(!have.has(extractPlaylistId(p.url))) saved.push(p); });
+    DEF_SERMON.slice(Store.get('sermonAddVer',1)>=2?23:6).forEach(p=>{ if(!have.has(extractPlaylistId(p.url))) saved.push(p); });
     Store.set('sermonPls',saved);
   }
   Store.set('sermonAddVer',SERMON_ADD_VER);
