@@ -330,8 +330,9 @@
 <script>
 const $=id=>document.getElementById(id);
 /* 버전은 여기 한 곳만 고침. 올릴 때마다 UPDATES 맨 위에 한 줄 추가 */
-const APP_VERSION='v1.0.4';
+const APP_VERSION='v1.0.5';
 const UPDATES=[ // 업데이트 기록
+  {v:'v1.0.5', d:'2026-12-14', t:'팝 댄스·힙합은 2000~2019 하나로, 락은 ~2009 하나로 합침 — 비게 된 재생목록 3개(댄스 2010 · 힙합 2010 · 락 1990)를 뺌'},
   {v:'v1.0.4', d:'2026-12-14', t:'설교에 이상준 목사 2개 추가 (성경탐구 40일 · OBC 성경통독 구약) — 설교 모두 25개'},
   {v:'v1.0.3', d:'2026-12-14', t:'설교에 송태근 목사 강해 17개 추가 (창세기·출애굽기·레위기·사사기·전도서·아가서·요엘서·십계명·주기도문·마태·마가·로마서·고린도후서·갈라디아서·데살로니가·야고보서·하나님의 선물) — 설교 모두 23개'},
   {v:'v1.0.2', d:'2026-12-14', t:'첫 화면에 설교 탭 추가 (순위 / 내 순위 / 설교) · 설교 재생목록은 ⚙ 설정에서 넣고 뺄 수 있음 · 처음엔 송태근 목사 설교 6개(이렇게 기도하라·신명기·요한계시록·히브리서·교회론·빌립보서)'},
@@ -382,7 +383,6 @@ function cleanHistory(a){
 const DEF_POP=[
   {url:'https://www.youtube.com/playlist?list=PLzEyMy1AnSInmHSmfojyFQ8uL9qx7G5lY'},
   {url:'https://www.youtube.com/playlist?list=PLzEyMy1AnSInaPBxrMrIM18tKsTDCnytg'},
-  {url:'https://www.youtube.com/playlist?list=PLzEyMy1AnSIlGexJ9qly5_Svu67fQWZP4'},
   {url:'https://www.youtube.com/playlist?list=PLzEyMy1AnSInsrA9uXUihBF69-VyyEZcZ'},
   {url:'https://www.youtube.com/playlist?list=PLJR5aaA_eul8'},
   {url:'https://www.youtube.com/playlist?list=PLRkydgHcL1OI'},
@@ -393,11 +393,9 @@ const DEF_POP=[
 const DEF_HIPHOP=[
   {url:'https://www.youtube.com/playlist?list=PLYKBrfZchRSw'},
   {url:'https://www.youtube.com/playlist?list=PLOkWLOZDRCbA'},
-  {url:'https://www.youtube.com/playlist?list=PLd0gio1N0ie0'},
   {url:'https://www.youtube.com/playlist?list=PLAtvAT8tpy1w'},
 ];
 const DEF_ROCK=[
-  {url:'https://www.youtube.com/playlist?list=PLViqnWreVDtc'},
   {url:'https://www.youtube.com/playlist?list=PLOEH5IXnmnws'},
   {url:'https://www.youtube.com/playlist?list=PLcWcsIXw9tjM'},
 ];
@@ -639,7 +637,7 @@ function getHistory(){
   return histVal;
 }
 /* 저장 버전: 저장 모양이 바뀌면 SAVE_VERSION을 올리고 migrate에 한 단계 추가 */
-const SAVE_VERSION=1;
+const SAVE_VERSION=2;
 function migrate(){
   const v=Store.get('saveVersion',0);
   if(v>=SAVE_VERSION) return;
@@ -647,6 +645,14 @@ function migrate(){
     const h=getHistory(); let ch=false;
     h.forEach(x=>{ if(typeof x.genre==='string' && /\D~$/.test(x.genre)){ x.genre=genreFromTitle(x.genre); ch=true; } });
     if(ch) Store.set('playHistory',h);
+  }
+  if(v<2){ // 합쳐서 지운 재생목록 3개를 이미 저장해 둔 폰에서도 뺌
+    const gone=['PLzEyMy1AnSIlGexJ9qly5_Svu67fQWZP4','PLd0gio1N0ie0','PLViqnWreVDtc'];
+    ['popPls','hipPls','rockPls'].forEach(k=>{
+      const cur=Store.get(k,null); if(!cur) return;
+      const nx=cleanPls(cur).filter(p=>!gone.includes(extractPlaylistId(p.url)));
+      if(nx.length!==cur.length) Store.set(k,nx);
+    });
   }
   Store.set('saveVersion',SAVE_VERSION);
 }
