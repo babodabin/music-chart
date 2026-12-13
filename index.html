@@ -250,6 +250,7 @@
   <div id="tabs" class="tabRow">
     <button class="tab active" data-tab="chart">🏆 순위</button>
     <button class="tab" data-tab="mychart">🎧 내 순위</button>
+    <button class="tab" data-tab="sermon">📖 설교</button>
   </div>
   <div id="tabs2" class="tabRow six">
     <button class="tab" data-tab="pop">🎤 팝</button>
@@ -329,8 +330,9 @@
 <script>
 const $=id=>document.getElementById(id);
 /* 버전은 여기 한 곳만 고침. 올릴 때마다 UPDATES 맨 위에 한 줄 추가 */
-const APP_VERSION='v1.0.1';
+const APP_VERSION='v1.0.2';
 const UPDATES=[ // 업데이트 기록
+  {v:'v1.0.2', d:'2026-12-14', t:'첫 화면에 설교 탭 추가 (순위 / 내 순위 / 설교) · 설교 재생목록은 ⚙ 설정에서 넣고 뺄 수 있음 · 처음엔 송태근 목사 설교 6개(이렇게 기도하라·신명기·요한계시록·히브리서·교회론·빌립보서)'},
   {v:'v1.0.1', d:'2026-11-25', t:'버튼 누르는 범위를 크게 · 재생목록·채널을 뺄 때 한 번 물어봄 · 알림이 플레이어를 안 가림 · 막힌 곡에서 ⏭ 눌러도 한 곡만 넘어감 · 흐린 글씨 또렷하게 · 메뉴를 펼쳐도 화면이 안 밀림'},
   {v:'v1.0.0', d:'2026-11-25', t:'탭을 빨리 바꿔도 화면이 안 섞임 · 연속재생 연타 오류 고침 · 기록이 깨져도 직전 기록으로 되찾음 · 인터넷이 없을 때 안내 · 발라드/힙합/락 장르 구분 · EDM BASE 27·감성 27 추가 · 다시 열면 보던 탭과 듣던 곡에서 이어짐'},
 ];
@@ -462,6 +464,15 @@ const DEFAULT_OFFICIAL=[
   {url:'https://youtube.com/playlist?list=RDCLAK5uy_lBNUteBRencHzKelu5iDHwLF6mYqjL-JU'},
   {url:'https://youtube.com/playlist?list=RDCLAK5uy_mjCKq8hnUQJqul0W6YW6x2Ep4P67jQ5Po'},
 ];
+/* 설교: 처음 들어 있는 재생목록 */
+const DEF_SERMON=[
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhSuNExGMdDTCx4xb9I335ms'}, // 이렇게 기도하라 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhRS0Y1LEDQ92pSKMVwspDD9'}, // 신명기 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhREhWuFRJ_fsKOmFrusySER'}, // 요한계시록 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhR-pt5GjglZU7t9Lms0uOHP'}, // 히브리서강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhS2I646Ey1P3EBp5_Rmez2X'}, // 교회론
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhT8oZaLMhZ2NfHcHEjN2a3N'}, // 빌립보서 강해 | 송태근 목사
+];
 /* 탭별 재생목록: tab=탭 이름, key=폰에 저장하는 이름, name=화면에 보이는 이름 */
 const PL_GROUPS=[
   {tab:'pop',   key:'popPls',   name:'팝',   icon:'🎤', def:DEF_POP},
@@ -472,6 +483,7 @@ const PL_GROUPS=[
   {tab:'other', key:'otherPls', name:'기타 (Instrumental·CCM)', icon:'🎹', def:DEF_OTHER},
   {tab:'official',key:'offPls', name:'재생목록 (가져온 재생목록)', icon:'🎵', def:DEFAULT_OFFICIAL},
   {tab:'etc',   key:'etcPls',   name:'Etc',  icon:'📁', def:DEF_ETC},
+  {tab:'sermon',key:'sermonPls',name:'설교', icon:'📖', def:DEF_SERMON},
 ];
 const groupOf=tab=>PL_GROUPS.find(g=>g.tab===tab);
 function getPls(g){ return cleanPls(Store.get(g.key, g.def)); }
@@ -671,14 +683,14 @@ async function ytFetch(endpoint, params){
   if(data.error){ throw {api:data.error}; }
   return data;
 }
-/* 화면 묶음: 순위(순위·내 순위) / 내 노래(팝·힙합·락·무드·EDM·기타) / 모음(재생목록·채널·Etc) */
+/* 화면 묶음: 순위(순위·내 순위·설교) / 내 노래(팝·힙합·락·무드·EDM·기타) / 모음(재생목록·채널·Etc) */
 const SONG_TABS=['pop','hiphop','rock','mood','edm','other'];
 const COL_TABS=['official','channel','etc'];
 function goTab(tab){
   if(tab==='front') tab=Store.get('lastFront','chart'); // 순위 쪽: 마지막에 보던 탭으로
   if(tab==='songs'){ tab=Store.get('lastSong','pop'); if(!SONG_TABS.includes(tab)) tab='pop'; } // 내 노래: 마지막에 보던 탭
   if(tab==='col'){ tab=Store.get('lastCol','official'); if(!COL_TABS.includes(tab)) tab='official'; } // 모음: 마지막에 보던 탭
-  if(tab==='chart'||tab==='mychart') Store.set('lastFront',tab);
+  if(tab==='chart'||tab==='mychart'||tab==='sermon') Store.set('lastFront',tab);
   if(SONG_TABS.includes(tab)) Store.set('lastSong',tab);
   if(COL_TABS.includes(tab)) Store.set('lastCol',tab);
   currentTab=tab;
@@ -1287,10 +1299,11 @@ $('dtSheet').addEventListener('touchend',e=>{
   if(Math.abs(dx)<Math.abs(dy)*1.5) return;
   $('dtSheet').classList.remove('show');
 },{passive:true});
-/* 좌우 스와이프 — 순위 5칸(한국·미국·연간·월간·주간) / 내 노래 6칸 / 모음 3칸 각각 순환 */
-const FRONT_STEPS=[['chart','KR'],['chart','GL'],['mychart','year'],['mychart','month'],['mychart','week']];
+/* 좌우 스와이프 — 순위 6칸(한국·미국·연간·월간·주간·설교) / 내 노래 6칸 / 모음 3칸 각각 순환 */
+const FRONT_STEPS=[['chart','KR'],['chart','GL'],['mychart','year'],['mychart','month'],['mychart','week'],['sermon','']];
 function frontIndex(){
   if(currentTab==='chart') return getRegion()==='GL'?1:0;
+  if(currentTab==='sermon') return 5;
   const p=getMyPeriod(); return p==='month'?3:p==='week'?4:2;
 }
 let touchX=null, touchY=null;
@@ -1313,7 +1326,7 @@ $('content').addEventListener('touchend',e=>{
   } else {
     const idx=(frontIndex()+dir+FRONT_STEPS.length)%FRONT_STEPS.length;
     const [tab,val]=FRONT_STEPS[idx];
-    if(tab==='chart') Store.set('region',val); else Store.set('myPeriod',val);
+    if(tab==='chart') Store.set('region',val); else if(tab==='mychart') Store.set('myPeriod',val);
     goTab(tab);
   }
 },{passive:true});
@@ -1566,7 +1579,7 @@ loadYT().catch(()=>{}); // 미리 불러 두면 처음 누를 때 바로 재생�
 migrate();
 pruneHistory();
 const savedTab=Store.get('lastTab','chart');
-goTab(savedTab==='mychart'||SONG_TABS.includes(savedTab)||COL_TABS.includes(savedTab)?savedTab:'chart');
+goTab(savedTab==='mychart'||savedTab==='sermon'||SONG_TABS.includes(savedTab)||COL_TABS.includes(savedTab)?savedTab:'chart');
 restoreQueue();
 /* 버전 표시 · 업데이트 기록 · 서비스 워커(캐시 이름 = 버전) */
 $('appVer').textContent=APP_VERSION;
