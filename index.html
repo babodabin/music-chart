@@ -330,8 +330,9 @@
 <script>
 const $=id=>document.getElementById(id);
 /* 버전은 여기 한 곳만 고침. 올릴 때마다 UPDATES 맨 위에 한 줄 추가 */
-const APP_VERSION='v1.0.2';
+const APP_VERSION='v1.0.3';
 const UPDATES=[ // 업데이트 기록
+  {v:'v1.0.3', d:'2026-12-14', t:'설교에 송태근 목사 강해 17개 추가 (창세기·출애굽기·레위기·사사기·전도서·아가서·요엘서·십계명·주기도문·마태·마가·로마서·고린도후서·갈라디아서·데살로니가·야고보서·하나님의 선물) — 설교 모두 23개'},
   {v:'v1.0.2', d:'2026-12-14', t:'첫 화면에 설교 탭 추가 (순위 / 내 순위 / 설교) · 설교 재생목록은 ⚙ 설정에서 넣고 뺄 수 있음 · 처음엔 송태근 목사 설교 6개(이렇게 기도하라·신명기·요한계시록·히브리서·교회론·빌립보서)'},
   {v:'v1.0.1', d:'2026-11-25', t:'버튼 누르는 범위를 크게 · 재생목록·채널을 뺄 때 한 번 물어봄 · 알림이 플레이어를 안 가림 · 막힌 곡에서 ⏭ 눌러도 한 곡만 넘어감 · 흐린 글씨 또렷하게 · 메뉴를 펼쳐도 화면이 안 밀림'},
   {v:'v1.0.0', d:'2026-11-25', t:'탭을 빨리 바꿔도 화면이 안 섞임 · 연속재생 연타 오류 고침 · 기록이 깨져도 직전 기록으로 되찾음 · 인터넷이 없을 때 안내 · 발라드/힙합/락 장르 구분 · EDM BASE 27·감성 27 추가 · 다시 열면 보던 탭과 듣던 곡에서 이어짐'},
@@ -472,6 +473,23 @@ const DEF_SERMON=[
   {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhR-pt5GjglZU7t9Lms0uOHP'}, // 히브리서강해 / 송태근 목사
   {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhS2I646Ey1P3EBp5_Rmez2X'}, // 교회론
   {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhT8oZaLMhZ2NfHcHEjN2a3N'}, // 빌립보서 강해 | 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhRtMywKYBYsEDeQz0whCVKA'}, // 전도서 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhSu7CXdYIFNdDv5bVPBF2TB'}, // 마태복음 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhS-7_KN9t5Z0mBcjuFSNt7d'}, // 출애굽기 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhRS_mdtPRJHagrw5NyCjUJ9'}, // 마가복음 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhQcMfuwz6D99AHfctBgFe58'}, // 고린도후서 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhQE7V--b7MoKaExJT6DCmqM'}, // 로마서 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhSCqDIQ8FSdaulpocCbOUZc'}, // 하나님의 선물 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhQg3g6f09j7tV1NvQe3lqPT'}, // 창세기 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhTFW2lsi1kpX1Aunk4BKN-g'}, // 십계명 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhT1Vlcb1fBdOVaOANT1_7AM'}, // 아가서 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhQOOhkNUZF2LX-WZh8Jycxt'}, // 주기도문 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhSXgs9C-8aWByvzdG_I52ch'}, // 갈라디아서 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhQr22A2ZIvmAkne2O3pfV8p'}, // 야고보서 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhRrPOylq1CtNYH0lLjIe19Z'}, // 데살로니가 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhSrI6oxuvg3lBSwXa8Q7Pyc'}, // 사사기 강해 (2025) / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhRO9tKwi6CW6KwkqC_pMiNH'}, // 레위기 강해 / 송태근 목사
+  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhTPlJ_du6Oqh6QZlXd9v8Eg'}, // 요엘서 강해 / 송태근 목사
 ];
 /* 탭별 재생목록: tab=탭 이름, key=폰에 저장하는 이름, name=화면에 보이는 이름 */
 const PL_GROUPS=[
@@ -553,6 +571,19 @@ const EDM_ADD_VER=2;
     Store.set('edmPls',saved);
   }
   Store.set('edmAddVer',EDM_ADD_VER);
+})();
+/* v1.0.3에서 늘린 설교 17개도 이미 설교 목록을 저장해 둔 폰에 한 번만 덧붙임 (지운 건 처음 6개 말고는 다시 안 넣음) */
+const SERMON_ADD_VER=2;
+(function mergeNewSermon(){
+  if(Store.get('sermonAddVer',1)>=SERMON_ADD_VER) return;
+  let saved=Store.get('sermonPls',null);
+  if(saved){
+    saved=cleanPls(saved);
+    const have=new Set(saved.map(p=>extractPlaylistId(p.url)));
+    DEF_SERMON.slice(6).forEach(p=>{ if(!have.has(extractPlaylistId(p.url))) saved.push(p); });
+    Store.set('sermonPls',saved);
+  }
+  Store.set('sermonAddVer',SERMON_ADD_VER);
 })();
 function getApiKey(){ return Store.get('apiKey',''); }
 function getRegion(){ let r=Store.get('region','KR'); if(r==='US') r='GL'; return r; }
