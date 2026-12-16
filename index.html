@@ -250,7 +250,6 @@
   <div id="tabs" class="tabRow">
     <button class="tab active" data-tab="chart">🏆 순위</button>
     <button class="tab" data-tab="mychart">🎧 내 순위</button>
-    <button class="tab" data-tab="sermon">📖 설교</button>
   </div>
   <div id="tabs2" class="tabRow six">
     <button class="tab" data-tab="pop">🎤 팝</button>
@@ -330,8 +329,9 @@
 <script>
 const $=id=>document.getElementById(id);
 /* 버전은 여기 한 곳만 고침. 올릴 때마다 UPDATES 맨 위에 한 줄 추가 */
-const APP_VERSION='v1.0.5';
+const APP_VERSION='v1.0.6';
 const UPDATES=[ // 업데이트 기록
+  {v:'v1.0.6', d:'2026-12-16', t:'설교 탭 · CCM 재생목록 3개 · 찬양팀 채널 11개를 마이뮤직에서 뺌 (따로 만들 CCM 앱으로 옮길 예정, 유튜브에서는 그대로 있음)'},
   {v:'v1.0.5', d:'2026-12-14', t:'팝 댄스·힙합은 2000~2019 하나로, 락은 ~2009 하나로 합침 — 비게 된 재생목록 3개(댄스 2010 · 힙합 2010 · 락 1990)를 뺌'},
   {v:'v1.0.4', d:'2026-12-14', t:'설교에 이상준 목사 2개 추가 (성경탐구 40일 · OBC 성경통독 구약) — 설교 모두 25개'},
   {v:'v1.0.3', d:'2026-12-14', t:'설교에 송태근 목사 강해 17개 추가 (창세기·출애굽기·레위기·사사기·전도서·아가서·요엘서·십계명·주기도문·마태·마가·로마서·고린도후서·갈라디아서·데살로니가·야고보서·하나님의 선물) — 설교 모두 23개'},
@@ -379,7 +379,7 @@ function cleanHistory(a){
   return Array.isArray(a)?a.filter(h=>h&&typeof h.vid==='string'&&/^[\w-]+$/.test(h.vid)&&Array.isArray(h.times)).map(h=>({...h,
     times:h.times.filter(t=>typeof t==='number'), thumb:(typeof h.thumb==='string'&&!/["<>]/.test(h.thumb))?h.thumb:''})):[];
 }
-/* 내 노래: 다빈 YouTube의 [Pop]·[Hiphop]·[Rock]·[Mood]·[EDM]·[Instrumental]+[CCM] 재생목록 / 모음: [Etc.] */
+/* 내 노래: 다빈 YouTube의 [Pop]·[Hiphop]·[Rock]·[Mood]·[EDM]·[Instrumental] 재생목록 (CCM·설교·찬양팀은 따로 만들 CCM 앱으로 옮김) / 모음: [Etc.] */
 const DEF_POP=[
   {url:'https://www.youtube.com/playlist?list=PLzEyMy1AnSInmHSmfojyFQ8uL9qx7G5lY'},
   {url:'https://www.youtube.com/playlist?list=PLzEyMy1AnSInaPBxrMrIM18tKsTDCnytg'},
@@ -421,9 +421,6 @@ const DEF_OTHER=[
   {url:'https://www.youtube.com/playlist?list=PLzEyMy1AnSIkjh_x_fEUT_hS4F9Nd5b0u'},
   {url:'https://www.youtube.com/playlist?list=PLzEyMy1AnSIlYYj6A18QDCEOV4QsrrQ-5'},
   {url:'https://www.youtube.com/playlist?list=PLR3oX9-OHjF8'},
-  {url:'https://www.youtube.com/playlist?list=PLzEyMy1AnSIk-TueLPufIHyKVZ6xZ7rwb'},
-  {url:'https://www.youtube.com/playlist?list=PLzEyMy1AnSImXtr-r1rd0V_b-VlVmc_rv'},
-  {url:'https://www.youtube.com/playlist?list=PLzEyMy1AnSImGlQE8bT9IypFKn2YfIdHU'},
 ];
 const DEF_ETC=[
   {url:'https://www.youtube.com/playlist?list=PLzEyMy1AnSIlXjwrEc19jp3d-NVzlIiJK'},
@@ -464,34 +461,6 @@ const DEFAULT_OFFICIAL=[
   {url:'https://youtube.com/playlist?list=RDCLAK5uy_lBNUteBRencHzKelu5iDHwLF6mYqjL-JU'},
   {url:'https://youtube.com/playlist?list=RDCLAK5uy_mjCKq8hnUQJqul0W6YW6x2Ep4P67jQ5Po'},
 ];
-/* 설교: 처음 들어 있는 재생목록 */
-const DEF_SERMON=[
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhSuNExGMdDTCx4xb9I335ms'}, // 이렇게 기도하라 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhRS0Y1LEDQ92pSKMVwspDD9'}, // 신명기 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhREhWuFRJ_fsKOmFrusySER'}, // 요한계시록 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhR-pt5GjglZU7t9Lms0uOHP'}, // 히브리서강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhS2I646Ey1P3EBp5_Rmez2X'}, // 교회론
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhT8oZaLMhZ2NfHcHEjN2a3N'}, // 빌립보서 강해 | 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhRtMywKYBYsEDeQz0whCVKA'}, // 전도서 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhSu7CXdYIFNdDv5bVPBF2TB'}, // 마태복음 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhS-7_KN9t5Z0mBcjuFSNt7d'}, // 출애굽기 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhRS_mdtPRJHagrw5NyCjUJ9'}, // 마가복음 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhQcMfuwz6D99AHfctBgFe58'}, // 고린도후서 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhQE7V--b7MoKaExJT6DCmqM'}, // 로마서 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhSCqDIQ8FSdaulpocCbOUZc'}, // 하나님의 선물 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhQg3g6f09j7tV1NvQe3lqPT'}, // 창세기 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhTFW2lsi1kpX1Aunk4BKN-g'}, // 십계명 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhT1Vlcb1fBdOVaOANT1_7AM'}, // 아가서 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhQOOhkNUZF2LX-WZh8Jycxt'}, // 주기도문 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhSXgs9C-8aWByvzdG_I52ch'}, // 갈라디아서 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhQr22A2ZIvmAkne2O3pfV8p'}, // 야고보서 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhRrPOylq1CtNYH0lLjIe19Z'}, // 데살로니가 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhSrI6oxuvg3lBSwXa8Q7Pyc'}, // 사사기 강해 (2025) / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhRO9tKwi6CW6KwkqC_pMiNH'}, // 레위기 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PL3pUtc33amhTPlJ_du6Oqh6QZlXd9v8Eg'}, // 요엘서 강해 / 송태근 목사
-  {url:'https://www.youtube.com/playlist?list=PLjmTcXgJLXBZGaxbeVrAKkM1XIK10LzIr'}, // 이상준 목사의 성경탐구 40일 (CGN)
-  {url:'https://www.youtube.com/playlist?list=PLdTr_GELHKwzjxauWDZlERv4ukdcYZ1Zw'}, // OBC 성경통독(구약) | 이상준 목사
-];
 /* 탭별 재생목록: tab=탭 이름, key=폰에 저장하는 이름, name=화면에 보이는 이름 */
 const PL_GROUPS=[
   {tab:'pop',   key:'popPls',   name:'팝',   icon:'🎤', def:DEF_POP},
@@ -499,26 +468,14 @@ const PL_GROUPS=[
   {tab:'rock',  key:'rockPls',  name:'락',   icon:'🎸', def:DEF_ROCK},
   {tab:'mood',  key:'moodPls',  name:'무드', icon:'🌙', def:DEF_MOOD},
   {tab:'edm',   key:'edmPls',   name:'EDM',  icon:'💿', def:DEF_EDM},
-  {tab:'other', key:'otherPls', name:'기타 (Instrumental·CCM)', icon:'🎹', def:DEF_OTHER},
+  {tab:'other', key:'otherPls', name:'기타 (Instrumental)', icon:'🎹', def:DEF_OTHER},
   {tab:'official',key:'offPls', name:'재생목록 (가져온 재생목록)', icon:'🎵', def:DEFAULT_OFFICIAL},
   {tab:'etc',   key:'etcPls',   name:'Etc',  icon:'📁', def:DEF_ETC},
-  {tab:'sermon',key:'sermonPls',name:'설교', icon:'📖', def:DEF_SERMON},
 ];
 const groupOf=tab=>PL_GROUPS.find(g=>g.tab===tab);
 function getPls(g){ return cleanPls(Store.get(g.key, g.def)); }
 /* 채널: name=표시 이름, url=채널 주소, team=같은 팀 묶음 이름(있으면 한 칸에 묶어 표시) */
 const DEFAULT_CHANNELS=[
-  {name:'나비워십', url:'https://www.youtube.com/@naviworship'},
-  {name:'피아워십 (FIA)', url:'https://www.youtube.com/@FIAWORSHIP'},
-  {name:'잔치공동체', url:'https://www.youtube.com/channel/UCJ1sMFCepGCLLFBbLvQHPyw'},
-  {name:'팀룩워십', url:'https://www.youtube.com/@teamlukeworship'},
-  {name:'예람워십', url:'https://www.youtube.com/@yeramworship'},
-  {name:'WELOVE', url:'https://www.youtube.com/@WELOVECREATIVETEAM', team:'WELOVE · 위클레시아 (같은 팀)'},
-  {name:'위클레시아', url:'https://www.youtube.com/@wecclesia', team:'WELOVE · 위클레시아 (같은 팀)'},
-  {name:'한성교회', url:'https://www.youtube.com/@happypeople7094'},
-  {name:'마커스', url:'https://www.youtube.com/markersworship'},
-  {name:'삼일교회', url:'https://www.youtube.com/@samilworship4373'},
-  {name:'어노인팅', url:'https://www.youtube.com/user/anointingministry'},
   {name:'Japanese Chill Lounge', url:'https://www.youtube.com/@JapaneseChillLounge'},
   {name:'XxLurveAnimexX', url:'https://www.youtube.com/@XxLurveAnimexX'},
   {name:'Artificial Vibes', url:'https://www.youtube.com/@ArtificialVibess'},
@@ -541,7 +498,7 @@ const CH_ADD_VER=4;
   if(saved){
     saved=cleanChannels(saved);
     const have=new Set(saved.map(c=>(c.url||'').toLowerCase()));
-    DEFAULT_CHANNELS.slice(ver<2?11:ver<3?18:20).forEach(c=>{ if(!have.has(c.url.toLowerCase())) saved.push(c); });
+    DEFAULT_CHANNELS.slice(ver<2?0:ver<3?7:9) /* 찬양팀 11개를 뺀 뒤의 위치 */.forEach(c=>{ if(!have.has(c.url.toLowerCase())) saved.push(c); });
     Store.set('channels',saved);
   }
   Store.set('chAddVer',CH_ADD_VER);
@@ -572,19 +529,6 @@ const EDM_ADD_VER=2;
     Store.set('edmPls',saved);
   }
   Store.set('edmAddVer',EDM_ADD_VER);
-})();
-/* 새로 늘린 설교를 이미 설교 목록을 저장해 둔 폰에 한 번만 덧붙임 (v1.0.3: 17개, v1.0.4: 이상준 목사 2개) */
-const SERMON_ADD_VER=3;
-(function mergeNewSermon(){
-  if(Store.get('sermonAddVer',1)>=SERMON_ADD_VER) return;
-  let saved=Store.get('sermonPls',null);
-  if(saved){
-    saved=cleanPls(saved);
-    const have=new Set(saved.map(p=>extractPlaylistId(p.url)));
-    DEF_SERMON.slice(Store.get('sermonAddVer',1)>=2?23:6).forEach(p=>{ if(!have.has(extractPlaylistId(p.url))) saved.push(p); });
-    Store.set('sermonPls',saved);
-  }
-  Store.set('sermonAddVer',SERMON_ADD_VER);
 })();
 function getApiKey(){ return Store.get('apiKey',''); }
 function getRegion(){ let r=Store.get('region','KR'); if(r==='US') r='GL'; return r; }
@@ -637,7 +581,7 @@ function getHistory(){
   return histVal;
 }
 /* 저장 버전: 저장 모양이 바뀌면 SAVE_VERSION을 올리고 migrate에 한 단계 추가 */
-const SAVE_VERSION=2;
+const SAVE_VERSION=3;
 function migrate(){
   const v=Store.get('saveVersion',0);
   if(v>=SAVE_VERSION) return;
@@ -653,6 +597,17 @@ function migrate(){
       const nx=cleanPls(cur).filter(p=>!gone.includes(extractPlaylistId(p.url)));
       if(nx.length!==cur.length) Store.set(k,nx);
     });
+  }
+  if(v<3){ // CCM·설교·찬양팀 채널은 CCM 앱으로 옮김 → 이 폰에 저장된 것에서도 뺌 (유튜브에서는 안 지움)
+    const ccm=['PLzEyMy1AnSIk-TueLPufIHyKVZ6xZ7rwb', 'PLzEyMy1AnSImXtr-r1rd0V_b-VlVmc_rv', 'PLzEyMy1AnSImGlQE8bT9IypFKn2YfIdHU'];
+    const cur=Store.get('otherPls',null);
+    if(cur){ const nx=cleanPls(cur).filter(p=>!ccm.includes(extractPlaylistId(p.url))); if(nx.length!==cur.length) Store.set('otherPls',nx); }
+    const worship=['@naviworship', '@FIAWORSHIP', 'UCJ1sMFCepGCLLFBbLvQHPyw', '@teamlukeworship', '@yeramworship', '@WELOVECREATIVETEAM', '@wecclesia', '@happypeople7094', 'markersworship', '@samilworship4373', 'anointingministry'];
+    const ch=Store.get('channels',null);
+    if(ch){ const nx=cleanChannels(ch).filter(c=>!worship.some(w=>c.url.toLowerCase().includes(w.toLowerCase()))); if(nx.length!==ch.length) Store.set('channels',nx); }
+    ['sermonPls','sermonAddVer'].forEach(k=>{ try{ localStorage.removeItem(k); localStorage.removeItem(k+'__bak'); }catch(e){} });
+    if(Store.get('lastFront','chart')==='sermon') Store.set('lastFront','chart');
+    if(Store.get('lastTab','chart')==='sermon') Store.set('lastTab','chart');
   }
   Store.set('saveVersion',SAVE_VERSION);
 }
@@ -723,14 +678,14 @@ async function ytFetch(endpoint, params){
   if(data.error){ throw {api:data.error}; }
   return data;
 }
-/* 화면 묶음: 순위(순위·내 순위·설교) / 내 노래(팝·힙합·락·무드·EDM·기타) / 모음(재생목록·채널·Etc) */
+/* 화면 묶음: 순위(순위·내 순위) / 내 노래(팝·힙합·락·무드·EDM·기타) / 모음(재생목록·채널·Etc) */
 const SONG_TABS=['pop','hiphop','rock','mood','edm','other'];
 const COL_TABS=['official','channel','etc'];
 function goTab(tab){
   if(tab==='front') tab=Store.get('lastFront','chart'); // 순위 쪽: 마지막에 보던 탭으로
   if(tab==='songs'){ tab=Store.get('lastSong','pop'); if(!SONG_TABS.includes(tab)) tab='pop'; } // 내 노래: 마지막에 보던 탭
   if(tab==='col'){ tab=Store.get('lastCol','official'); if(!COL_TABS.includes(tab)) tab='official'; } // 모음: 마지막에 보던 탭
-  if(tab==='chart'||tab==='mychart'||tab==='sermon') Store.set('lastFront',tab);
+  if(tab==='chart'||tab==='mychart') Store.set('lastFront',tab);
   if(SONG_TABS.includes(tab)) Store.set('lastSong',tab);
   if(COL_TABS.includes(tab)) Store.set('lastCol',tab);
   currentTab=tab;
@@ -1339,11 +1294,10 @@ $('dtSheet').addEventListener('touchend',e=>{
   if(Math.abs(dx)<Math.abs(dy)*1.5) return;
   $('dtSheet').classList.remove('show');
 },{passive:true});
-/* 좌우 스와이프 — 순위 6칸(한국·미국·연간·월간·주간·설교) / 내 노래 6칸 / 모음 3칸 각각 순환 */
-const FRONT_STEPS=[['chart','KR'],['chart','GL'],['mychart','year'],['mychart','month'],['mychart','week'],['sermon','']];
+/* 좌우 스와이프 — 순위 5칸(한국·미국·연간·월간·주간) / 내 노래 6칸 / 모음 3칸 각각 순환 */
+const FRONT_STEPS=[['chart','KR'],['chart','GL'],['mychart','year'],['mychart','month'],['mychart','week']];
 function frontIndex(){
   if(currentTab==='chart') return getRegion()==='GL'?1:0;
-  if(currentTab==='sermon') return 5;
   const p=getMyPeriod(); return p==='month'?3:p==='week'?4:2;
 }
 let touchX=null, touchY=null;
@@ -1366,7 +1320,7 @@ $('content').addEventListener('touchend',e=>{
   } else {
     const idx=(frontIndex()+dir+FRONT_STEPS.length)%FRONT_STEPS.length;
     const [tab,val]=FRONT_STEPS[idx];
-    if(tab==='chart') Store.set('region',val); else if(tab==='mychart') Store.set('myPeriod',val);
+    if(tab==='chart') Store.set('region',val); else Store.set('myPeriod',val);
     goTab(tab);
   }
 },{passive:true});
@@ -1619,7 +1573,7 @@ loadYT().catch(()=>{}); // 미리 불러 두면 처음 누를 때 바로 재생�
 migrate();
 pruneHistory();
 const savedTab=Store.get('lastTab','chart');
-goTab(savedTab==='mychart'||savedTab==='sermon'||SONG_TABS.includes(savedTab)||COL_TABS.includes(savedTab)?savedTab:'chart');
+goTab(savedTab==='mychart'||SONG_TABS.includes(savedTab)||COL_TABS.includes(savedTab)?savedTab:'chart');
 restoreQueue();
 /* 버전 표시 · 업데이트 기록 · 서비스 워커(캐시 이름 = 버전) */
 $('appVer').textContent=APP_VERSION;
